@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Xml.Linq;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -11,10 +13,12 @@ public class MainManager : MonoBehaviour
     public Rigidbody Ball;
 
     public Text ScoreText;
+    public Text BestScoreText;
     public GameObject GameOverText;
     
     private bool m_Started = false;
     private int m_Points;
+    private string m_Name;
     
     private bool m_GameOver = false;
 
@@ -22,6 +26,9 @@ public class MainManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        PlayerDataManager.Instance.LoadPlayerData();
+        AddPoint(0);
+        ShowBestScore(PlayerDataManager.Instance);
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
         
@@ -65,12 +72,24 @@ public class MainManager : MonoBehaviour
     void AddPoint(int point)
     {
         m_Points += point;
-        ScoreText.text = $"Score : {m_Points}";
+        if (m_Points > PlayerDataManager.Instance.playerBestScore)
+        {
+            PlayerDataManager.Instance.playerBestScore = m_Points;
+            PlayerDataManager.Instance.SavePlayerData();
+        }
+        m_Name = PlayerDataManager.Instance.playerName;
+        ScoreText.text = $"{m_Name}'s Score : {m_Points}";
     }
 
     public void GameOver()
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+        ShowBestScore(PlayerDataManager.Instance);
+    }
+
+    private void ShowBestScore(PlayerDataManager playerDataInstance)
+    {
+        BestScoreText.text = $"Best Score : {playerDataInstance.playerName} : {playerDataInstance.playerBestScore}";
     }
 }
